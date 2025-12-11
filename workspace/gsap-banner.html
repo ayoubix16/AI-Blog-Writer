@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive GSAP Banner Animation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Banner Container */
+        .banner-container {
+            position: relative;
+            height: 100vh;
+            min-height: 600px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Background Animation Elements */
+        .bg-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 30%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Content Container */
+        .banner-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: white;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        /* Main Title */
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        /* Subtitle */
+        .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Description */
+        .description {
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateY(20px);
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.8;
+        }
+
+        /* CTA Buttons */
+        .cta-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .cta-button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-primary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .cta-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-primary:hover {
+            background: #ff5252;
+        }
+
+        .cta-secondary:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(45deg);
+            margin: 10px auto;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Additional Content Section for Parallax */
+        .content-section {
+            height: 100vh;
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .content-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .content-section p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .description {
+                font-size: 1rem;
+            }
+            
+            .cta-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .cta-button {
+                width: 200px;
+            }
+
+            .shape:nth-child(1) {
+                width: 60px;
+                height: 60px;
+                top: 15%;
+                left: 5%;
+            }
+
+            .shape:nth-child(2) {
+                width: 80px;
+                height: 80px;
+                top: 70%;
+                right: 5%;
+            }
+
+            .shape:nth-child(3) {
+                width: 40px;
+                height: 40px;
+                bottom: 40%;
+                left: 10%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .banner-content {
+                padding: 0 15px;
+            }
+        }
+
+        /* Animation States for JS Control */
+        .fade-in {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        .slide-in-left {
+            opacity: 1 !important;
+            transform: translateX(0) !important;
+        }
+
+        .slide-in-right {
+            opacity: 1 !important;
+            transform: translateX(0) !important;
+        }
+
+        .scale-in {
+            opacity: 1 !important;
+            transform: scale(1) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Banner Section -->
+    <section class="banner-container" id="banner">
+        <!-- Animated Background Shapes -->
+        <div class="bg-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+
+        <!-- Banner Content -->
+        <div class="banner-content">
+            <h1 class="main-title" id="mainTitle">Welcome to AI Blog Creation</h1>
+            <p class="subtitle" id="subtitle">Transform Your Ideas into Engaging Content</p>
+            <p class="description" id="description">
+                Leverage the power of artificial intelligence to create stunning blog content, 
+                optimize for SEO, and reach your audience with compelling stories that drive engagement.
+            </p>
+            
+            <div class="cta-container" id="ctaContainer">
+                <button class="cta-button cta-primary" id="primaryBtn">Get Started</button>
+                <button class="cta-button cta-secondary" id="secondaryBtn">Learn More</button>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator" id="scrollIndicator">
+            <p>Scroll to explore</p>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Additional Content Section for Parallax Effect -->
+    <section class="content-section" id="contentSection">
+        <div class="content-text">
+            <h2 id="contentTitle">Powerful AI Tools</h2>
+            <p id="contentText">
+                Our toolkit integrates advanced AI models for text generation, image creation, 
+                and data analysis, streamlining your entire content creation pipeline.
+            </p>
+        </div>
+    </section>
+
+    <script>
+        // GSAP Animation Timeline
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize GSAP ScrollTrigger
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Master Timeline for initial animations
+            const masterTimeline = gsap.timeline({ delay: 0.5 });
+
+            // Animate background shapes with stagger
+            masterTimeline.from('.shape', {
+                scale: 0,
+                rotation: 360,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: "back.out(1.7)"
+            }, 0);
+
+            // Animate main title with rotation and scale
+            masterTimeline.from('#mainTitle', {
+                rotationX: 90,
+                opacity: 0,
+                duration: 1.2,
+                ease: "power2.out"
+            }, 0.3);
+
+            // Animate subtitle with slide from left
+            masterTimeline.from('#subtitle', {
+                x: -100,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power2.out"
+            }, 0.6);
+
+            // Animate description with fade up
+            masterTimeline.from('#description', {
+                y: 50,
+                opacity: 0,
+                duration: 0.8,
+                ease: "power2.out"
+            }, 0.9);
+
+            // Animate CTA buttons with stagger
+            masterTimeline.from('.cta-button', {
+                y: 30,
+                opacity: 0,
+                scale: 0.8,
+                duration: 0.6,
+                stagger: 0.1,
+                ease: "back.out(1.7)"
+            }, 1.2);
+
+            // Animate scroll indicator
+            masterTimeline.from('#scrollIndicator', {
+                opacity: 0,
+                duration: 1,
+                ease: "power2.out"
+            }, 1.8);
+
+            // Continuous animations for background shapes
+            gsap.to('.shape', {
+                y: -30,
+                duration: 3,
+                repeat: -1,
+                yoyo: true,
+                ease: "power2.inOut",
+                stagger: 0.5
+            });
+
+            // Parallax effect on scroll
+            gsap.to('.bg-shapes', {
+                yPercent: -50,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: '.banner-container',
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+
+            // Content section animations
+            gsap.from('#contentTitle', {
+                scrollTrigger: {
+                    trigger: '#contentSection',
+                    start: "top 80%",
+                    end: "bottom 20%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: "power2.out"
+            });
+
+            gsap.from('#contentText', {
+                scrollTrigger: {
+                    trigger: '#contentSection',
+                    start: "top 80%",
+                    end: "bottom 20%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 30,
+                opacity: 0,
+                duration: 1,
+                ease: "power2.out"
+            }, "-=0.5");
+
+            // Interactive hover animations for CTA buttons
+            const primaryBtn = document.getElementById('primaryBtn');
+            const secondaryBtn = document.getElementById('secondaryBtn');
+
+            // Primary button hover animation
+            primaryBtn.addEventListener('mouseenter', function() {
+                gsap.to(this, {
+                    scale: 1.1,
+                    rotation: 5,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            primaryBtn.addEventListener('mouseleave', function() {
+                gsap.to(this, {
+                    scale: 1,
+                    rotation: 0,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            // Secondary button hover animation
+            secondaryBtn.addEventListener('mouseenter', function() {
+                gsap.to(this, {
+                    scale: 1.05,
+                    rotation: -3,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            secondaryBtn.addEventListener('mouseleave', function() {
+                gsap.to(this, {
+                    scale: 1,
+                    rotation: 0,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            // Click animations for buttons
+            function createClickAnimation(button) {
+                button.addEventListener('click', function() {
+                    gsap.timeline()
+                        .to(this, {
+                            scale: 0.95,
+                            duration: 0.1,
+                            ease: "power2.out"
+                        })
+                        .to(this, {
+                            scale: 1,
+                            duration: 0.3,
+                            ease: "bounce.out"
+                        });
+                });
+            }
+
+            createClickAnimation(primaryBtn);
+            createClickAnimation(secondaryBtn);
+
+            // Title text reveal animation on scroll
+            gsap.to('#mainTitle', {
+                scrollTrigger: {
+                    trigger: '.banner-container',
+                    start: "top top",
+                    end: "bottom center",
+                    scrub: 1
+                },
+                scale: 0.8,
+                opacity: 0.5,
+                ease: "none"
+            });
+
+            // Floating animation for scroll indicator
+            gsap.to('#scrollIndicator', {
+                y: -10,
+                duration: 2,
+                repeat: -1,
+                yoyo: true,
+                ease: "power2.inOut"
+            });
+
+            // Complex background gradient animation
+            gsap.to('.banner-container', {
+                backgroundPosition: "400% 400%",
+                duration: 20,
+                repeat: -1,
+                yoyo: true,
+                ease: "none"
+            });
+
+            // Text color animation for main title
+            gsap.to('#mainTitle', {
+                scrollTrigger: {
+                    trigger: '.banner-container',
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1
+                },
+                color: "#ffd700",
+                ease: "none"
+            });
+
+            // Additional timeline for button interactions
+            const buttonTimeline = gsap.timeline({ paused: true });
+
+            buttonTimeline
+                .to('#primaryBtn', {
+                    backgroundColor: "#ff5252",
+                    scale: 1.1,
+                    duration: 0.3
+                })
+                .to('#secondaryBtn', {
+                    borderColor: "#ffd700",
+                    color: "#ffd700",
+                    duration: 0.3
+                }, "-=0.15");
+
+            // Trigger button timeline on scroll
+            ScrollTrigger.create({
+                trigger: '.banner-container',
+                start: "top 50%",
+                end: "bottom 50%",
+                onToggle: self => {
+                    if (self.isActive) {
+                        buttonTimeline.play();
+                    } else {
+                        buttonTimeline.reverse();
+                    }
+                }
+            });
+
+            console.log('GSAP Banner Animation Loaded Successfully!');
+        });
+    </script>
+</body>
+</html>
